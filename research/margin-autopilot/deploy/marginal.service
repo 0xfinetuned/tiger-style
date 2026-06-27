@@ -1,0 +1,16 @@
+[Unit]
+Description=Marginal waitlist landing page
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/opt/marginal
+ExecStart=/usr/bin/node /opt/marginal/server.js
+Environment=PORT=3000
+Environment=ADMIN_TOKEN=CHANGE_ME_TO_A_LONG_RANDOM_STRING
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

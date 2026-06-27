@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marginal — Profit-first Amazon Ads &amp; Pricing Autopilot</title>
+<meta name="description" content="Marginal optimizes your Amazon bids and prices to profit — not ROAS. Find wasted ad spend, protect margins, win the buy box.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f2e9;
+  --paper-deep:#efe9da;
+  --ink:#161512;
+  --ink-soft:#52503f;
+  --line:#d8d1bd;
+  --green:#0d6b3f;
+  --green-bright:#0f8c50;
+  --red:#b3361f;
+  --gold:#b98a23;
+  --radius:2px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:15px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:999;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.serif{font-family:'Fraunces',serif}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:560;letter-spacing:-.01em}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* ───── top ticker ───── */
+.ticker{
+  border-bottom:1px solid var(--ink);background:var(--ink);color:var(--paper);
+  font-size:11.5px;letter-spacing:.08em;overflow:hidden;white-space:nowrap;
+}
+.ticker-inner{display:inline-block;padding:7px 0;animation:tick 38s linear infinite}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker b{color:#7fd6a4;font-weight:500}
+.ticker .dn{color:#e89a87}
+.ticker span{margin:0 26px}
+
+/* ───── nav ───── */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 0;border-bottom:1px solid var(--line);
+  position:sticky;top:0;background:rgba(246,242,233,.92);backdrop-filter:blur(8px);z-index:50;
+}
+.logo{font-family:'Fraunces',serif;font-size:26px;font-weight:640;letter-spacing:-.02em}
+.logo i{font-style:normal;color:var(--green)}
+.nav-links{display:flex;gap:30px;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase}
+.nav-links a{text-decoration:none;color:var(--ink-soft);transition:color .2s}
+.nav-links a:hover{color:var(--green)}
+.btn{
+  display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.06em;
+  text-transform:uppercase;padding:13px 26px;border:1px solid var(--ink);
+  background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer;
+  border-radius:var(--radius);transition:all .18s ease;position:relative;
+}
+.btn:hover{background:var(--green);border-color:var(--green);transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--green)}
+.btn.sm{padding:9px 18px;font-size:11.5px}
+
+/* ───── hero ───── */
+.hero{padding:90px 0 70px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center}
+.kicker{
+  display:inline-flex;align-items:center;gap:10px;font-size:11.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--green);border:1px solid var(--green);
+  padding:6px 14px;border-radius:20px;margin-bottom:28px;
+}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green-bright);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.hero h1{font-size:clamp(40px,5.4vw,68px);line-height:1.04;margin-bottom:26px}
+.hero h1 .strike{position:relative;white-space:nowrap;color:var(--ink-soft)}
+.hero h1 .strike::after{
+  content:"";position:absolute;left:-2%;right:-2%;top:54%;height:4px;background:var(--red);
+  transform:rotate(-1.5deg);animation:strike .6s .8s both cubic-bezier(.7,0,.3,1);transform-origin:left;
+}
+@keyframes strike{from{transform:scaleX(0) rotate(-1.5deg)}to{transform:scaleX(1) rotate(-1.5deg)}}
+.hero h1 em{font-style:italic;color:var(--green);font-variation-settings:"SOFT" 60,"WONK" 1}
+.hero p.lede{font-size:16.5px;color:var(--ink-soft);max-width:520px;margin-bottom:36px}
+.hero-ctas{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.hero-note{font-size:12px;color:var(--ink-soft);margin-top:18px;letter-spacing:.04em}
+
+.reveal{opacity:0;transform:translateY(18px);animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{to{opacity:1;transform:none}}
+.d1{animation-delay:.05s}.d2{animation-delay:.15s}.d3{animation-delay:.25s}.d4{animation-delay:.35s}.d5{animation-delay:.5s}
+
+/* ledger card */
+.ledger{
+  border:1px solid var(--ink);background:#fffdf6;border-radius:var(--radius);
+  box-shadow:6px 6px 0 rgba(22,21,18,.12);font-size:13px;
+}
+.ledger-head{
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--ink);padding:13px 18px;background:var(--paper-deep);
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+}
+.ledger-head .dot{color:var(--green);animation:pulse 1.8s infinite}
+.lrow{display:flex;justify-content:space-between;padding:11px 18px;border-bottom:1px dashed var(--line);gap:12px}
+.lrow:last-child{border-bottom:none}
+.lrow .k{color:var(--ink-soft)}
+.lrow .v{font-weight:600;white-space:nowrap}
+.v.pos{color:var(--green)}
+.v.neg{color:var(--red)}
+.lrow.total{background:var(--paper-deep);border-top:1px solid var(--ink);font-size:14px}
+.lrow .tag{
+  font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;border:1px solid currentColor;
+  padding:1px 7px;border-radius:10px;margin-left:8px;vertical-align:1px;
+}
+
+/* ───── logos strip ───── */
+.strip{border-bottom:1px solid var(--line);padding:22px 0;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
+.strip .wrap{display:flex;gap:14px 44px;flex-wrap:wrap;justify-content:center;align-items:center}
+.strip b{color:var(--ink);font-weight:600}
+
+/* ───── sections ───── */
+section{padding:90px 0;border-bottom:1px solid var(--line)}
+.sec-label{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--green);margin-bottom:16px}
+.sec-label::before{content:"¶ ";color:var(--gold)}
+h2.sec-title{font-size:clamp(30px,3.6vw,46px);line-height:1.1;max-width:680px;margin-bottom:18px}
+.sec-sub{color:var(--ink-soft);max-width:600px;margin-bottom:54px}
+
+/* problem cards */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--ink);background:var(--ink)}
+.cards3>div{background:#fffdf6;padding:34px 28px;display:flex;flex-direction:column;gap:14px;transition:background .25s}
+.cards3>div:hover{background:var(--paper-deep)}
+.cards3 .num{font-family:'Fraunces',serif;font-size:42px;font-weight:300;color:var(--gold);line-height:1}
+.cards3 h3{font-size:21px}
+.cards3 p{font-size:13.5px;color:var(--ink-soft)}
+.cards3 .stat{font-size:12px;color:var(--red);letter-spacing:.06em;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}
+
+/* how it works */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;counter-reset:step}
+.step{position:relative;padding-top:22px}
+.step::before{
+  counter-increment:step;content:"0" counter(step);
+  font-family:'Fraunces',serif;font-size:13px;letter-spacing:.2em;color:var(--paper);
+  background:var(--green);padding:4px 12px;border-radius:var(--radius);
+  position:absolute;top:-14px;left:0;
+}
+.step{border-top:1px solid var(--ink)}
+.step h3{font-size:22px;margin-bottom:10px}
+.step p{font-size:13.5px;color:var(--ink-soft)}
+.step .mono-eq{
+  margin-top:16px;background:var(--ink);color:#9be3b8;font-size:12px;padding:12px 14px;
+  border-radius:var(--radius);overflow-x:auto;white-space:nowrap;
+}
+
+/* ───── pricing ───── */
+#pricing{background:var(--paper-deep)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;align-items:stretch}
+.plan{
+  background:#fffdf6;border:1px solid var(--ink);border-radius:var(--radius);
+  padding:36px 30px;display:flex;flex-direction:column;position:relative;transition:transform .2s,box-shadow .2s;
+}
+.plan:hover{transform:translateY(-4px);box-shadow:8px 8px 0 rgba(22,21,18,.14)}
+.plan.featured{background:var(--ink);color:var(--paper);transform:translateY(-10px);box-shadow:10px 10px 0 rgba(13,107,63,.35)}
+.plan.featured:hover{transform:translateY(-14px)}
+.plan .flag{
+  position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+  background:var(--green);color:var(--paper);font-size:10px;letter-spacing:.18em;
+  text-transform:uppercase;padding:5px 16px;border-radius:12px;white-space:nowrap;
+}
+.plan h3{font-size:24px;margin-bottom:6px}
+.plan .for{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:24px}
+.plan.featured .for{color:#b9b4a3}
+.price{font-family:'Fraunces',serif;font-size:54px;font-weight:560;line-height:1;margin-bottom:4px}
+.price small{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:400;color:var(--ink-soft)}
+.plan.featured .price small{color:#b9b4a3}
+.price-note{font-size:11.5px;color:var(--ink-soft);margin-bottom:26px}
+.plan.featured .price-note{color:#b9b4a3}
+.feat{list-style:none;font-size:13px;display:flex;flex-direction:column;gap:11px;margin-bottom:32px}
+.feat li{padding-left:24px;position:relative}
+.feat li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:600}
+.plan.featured .feat li::before{color:#7fd6a4}
+.feat li.no{color:var(--ink-soft);opacity:.55}
+.feat li.no::before{content:"—";color:var(--ink-soft)}
+.plan .btn{margin-top:auto;text-align:center;width:100%}
+.plan.featured .btn{background:var(--green);border-color:var(--green)}
+.plan.featured .btn:hover{background:var(--green-bright);box-shadow:3px 3px 0 var(--paper)}
+.guarantee{text-align:center;margin-top:40px;font-size:12.5px;color:var(--ink-soft)}
+.guarantee b{color:var(--green)}
+
+/* faq */
+details{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;background:#fffdf6}
+summary{cursor:pointer;padding:18px 22px;font-weight:500;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::after{content:"+";font-family:'Fraunces',serif;font-size:22px;color:var(--green);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 22px 20px;font-size:13.5px;color:var(--ink-soft);max-width:760px}
+
+/* footer */
+footer{padding:50px 0;font-size:12px;color:var(--ink-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px}
+
+/* ───── modal ───── */
+.modal-veil{
+  position:fixed;inset:0;background:rgba(22,21,18,.55);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:24px;
+}
+.modal-veil.open{display:flex;animation:fade .25s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--paper);border:1px solid var(--ink);border-radius:var(--radius);
+  max-width:480px;width:100%;padding:44px 40px;position:relative;
+  box-shadow:10px 10px 0 rgba(13,107,63,.4);animation:rise .35s cubic-bezier(.2,.7,.2,1) both;
+}
+.modal .close{
+  position:absolute;top:14px;right:16px;background:none;border:none;font-size:24px;
+  font-family:'Fraunces',serif;cursor:pointer;color:var(--ink-soft);line-height:1;
+}
+.modal .close:hover{color:var(--red)}
+.modal h3{font-size:27px;margin-bottom:10px;line-height:1.15}
+.modal p{font-size:13.5px;color:var(--ink-soft);margin-bottom:24px}
+.modal .picked{
+  display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  border:1px solid var(--green);color:var(--green);padding:4px 12px;border-radius:12px;margin-bottom:18px;
+}
+.modal input[type=email]{
+  width:100%;font-family:'IBM Plex Mono',monospace;font-size:14px;padding:14px 16px;
+  border:1px solid var(--ink);border-radius:var(--radius);background:#fffdf6;color:var(--ink);
+  margin-bottom:14px;outline:none;transition:box-shadow .15s;
+}
+.modal input[type=email]:focus{box-shadow:3px 3px 0 var(--green)}
+.modal .btn{width:100%;text-align:center}
+.modal .fine{font-size:10.5px;margin-top:14px;margin-bottom:0;text-align:center}
+/* success state */
+.m-success{display:none;text-align:center}
+.m-success .seal{
+  width:74px;height:74px;border:2px solid var(--green);border-radius:50%;margin:0 auto 22px;
+  display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--green);
+  font-family:'Fraunces',serif;animation:stamp .5s .1s cubic-bezier(.2,1.6,.4,1) both;
+}
+@keyframes stamp{from{transform:scale(2.4) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(-6deg);opacity:1}}
+.m-success h3 em{font-style:italic;color:var(--green)}
+
+@media(max-width:920px){
+  .hero-grid,.cards3,.steps,.plans{grid-template-columns:1fr}
+  .cards3>div{border-bottom:1px solid var(--ink)}
+  .plan.featured{transform:none}
+  .nav-links{display:none}
+  section{padding:60px 0}
+}
+</style>
+</head>
+<body>
+
+<div class="ticker"><div class="ticker-inner">
+  <span>ASIN B0K7…M2 · bid <b>▼ −18%</b> · margin protected</span>
+  <span>search term "garlic press cheap" · <span class="dn">$214/mo waste</span> · negated</span>
+  <span>ASIN B0Q2…X9 · price <b>▲ +3.1%</b> · buy box held</span>
+  <span>break-even ACoS recalculated · 1,248 ASINs · 14:02 UTC</span>
+  <span>ASIN B0F4…J7 · bid <b>▲ +11%</b> · 31% net margin</span>
+  <span>duplicate target detected · campaign 8 ↔ 14 · paused</span>
+  <span>ASIN B0K7…M2 · bid <b>▼ −18%</b> · margin protected</span>
+  <span>search term "garlic press cheap" · <span class="dn">$214/mo waste</span> · negated</span>
+  <span>ASIN B0Q2…X9 · price <b>▲ +3.1%</b> · buy box held</span>
+  <span>break-even ACoS recalculated · 1,248 ASINs · 14:02 UTC</span>
+  <span>ASIN B0F4…J7 · bid <b>▲ +11%</b> · 31% net margin</span>
+  <span>duplicate target detected · campaign 8 ↔ 14 · paused</span>
+</div></div>
+
+<div class="wrap">
+<nav>
+  <div class="logo">Margin<i>al</i><span style="color:var(--green)">.</span></div>
+  <div class="nav-links">
+    <a href="#problem">The Leak</a>
+    <a href="#how">How It Works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+  </div>
+  <a class="btn sm" href="#pricing">Get Started</a>
+</nav>
+</div>
+
+<header class="hero">
+<div class="wrap hero-grid">
+  <div>
+    <div class="kicker reveal d1">Profit-first autopilot for Amazon brands</div>
+    <h1 class="reveal d2">Your ads optimize for <span class="strike">ROAS</span>. <br>We optimize for <em>profit.</em></h1>
+    <p class="lede reveal d3">Marginal ingests your true costs — COGS, FBA fees, returns — then runs your bids <strong>and</strong> your prices against one number that actually matters: net margin per ASIN. Wasted spend gets cut. Profitable keywords get fed. Automatically.</p>
+    <div class="hero-ctas reveal d4">
+      <a class="btn" href="#pricing">See Pricing →</a>
+      <a class="btn ghost" href="#how">How it works</a>
+    </div>
+    <p class="hero-note reveal d4">Connects via official Amazon Ads API &amp; Selling Partner API · 5-minute setup</p>
+  </div>
+  <div class="reveal d5">
+    <div class="ledger">
+      <div class="ledger-head"><span>ASIN B0K7H2…M2 — daily P&amp;L</span><span class="dot">● LIVE</span></div>
+      <div class="lrow"><span class="k">Revenue (38 units)</span><span class="v">$1,178.62</span></div>
+      <div class="lrow"><span class="k">COGS</span><span class="v neg">−$334.40</span></div>
+      <div class="lrow"><span class="k">FBA + referral fees</span><span class="v neg">−$311.96</span></div>
+      <div class="lrow"><span class="k">Ad spend <span class="tag" style="color:var(--green)">−22% vs last wk</span></span><span class="v neg">−$148.10</span></div>
+      <div class="lrow"><span class="k">Returns allowance</span><span class="v neg">−$23.57</span></div>
+      <div class="lrow total"><span class="k"><strong>Net profit</strong></span><span class="v pos">$360.59 · 30.6%</span></div>
+      <div class="lrow"><span class="k">Break-even ACoS</span><span class="v">43.2% <span class="tag" style="color:var(--gold)">auto</span></span></div>
+      <div class="lrow"><span class="k">Marginal action</span><span class="v pos">↑ bids on 6 targets</span></div>
+    </div>
+  </div>
+</div>
+</header>
+
+<div class="strip"><div class="wrap">
+  <span>Built for</span><b>FBA Brands</b><b>Private Label</b><b>Agencies</b><b>Aggregators</b>
+  <span>·</span><span>Sponsored Products · Brands · Display</span>
+</div></div>
+
+<section id="problem">
+<div class="wrap">
+  <div class="sec-label">The leak</div>
+  <h2 class="sec-title">ROAS is a vanity metric. It's quietly bankrupting good products.</h2>
+  <p class="sec-sub">Amazon's own automation — and most bid tools — only see revenue. They will happily scale a keyword that loses you money on every sale, because they have no idea what your product costs.</p>
+  <div class="cards3">
+    <div>
+      <div class="num">01</div>
+      <h3>Profitable-looking, money-losing keywords</h3>
+      <p>A keyword at 3.5× ROAS looks great — until you subtract COGS and FBA fees and realize you net −$1.12 per order. No ROAS-based tool can catch this. Marginal flags it on day one.</p>
+      <div class="stat">▸ The most expensive bugs are invisible in your ad console</div>
+    </div>
+    <div>
+      <div class="num">02</div>
+      <h3>Search terms that only spend, never sell</h3>
+      <p>Hundreds of search terms accumulate clicks for months with zero or near-zero conversions. Nobody has time to audit them weekly. Marginal negates them automatically, with a paper trail.</p>
+      <div class="stat">▸ Your search-term report is where budget goes to die</div>
+    </div>
+    <div>
+      <div class="num">03</div>
+      <h3>Prices and bids fight each other</h3>
+      <p>Your repricer drops the price to win the buy box. Your bid tool, unaware, keeps spending like margins didn't just shrink. Marginal runs both levers off one shared profit model.</p>
+      <div class="stat">▸ Two tools, two models, one shrinking margin</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="how">
+<div class="wrap">
+  <div class="sec-label">How it works</div>
+  <h2 class="sec-title">One profit model. Two levers. Zero spreadsheets.</h2>
+  <p class="sec-sub">You approve every change until you trust it. Then you let it fly.</p>
+  <div class="steps">
+    <div class="step">
+      <h3>Connect &amp; cost</h3>
+      <p>Link your Seller Central and Ads accounts via official Amazon APIs. Upload COGS once (CSV or inline). Marginal pulls fees, returns and orders, and computes true net margin and break-even ACoS for every ASIN — refreshed daily.</p>
+      <div class="mono-eq">break_even_ACoS = (price − referral − fba − cogs − returns) ÷ price</div>
+    </div>
+    <div class="step">
+      <h3>Find the waste</h3>
+      <p>Within 48 hours you get a wasted-spend audit: zombie search terms, targets running past break-even, duplicate targets cannibalizing each other, and "profitable" keywords that actually lose money per unit.</p>
+      <div class="mono-eq">found: $1,847/mo recoverable · 61 actions queued</div>
+    </div>
+    <div class="step">
+      <h3>Autopilot, with guardrails</h3>
+      <p>Bids move toward per-ASIN profit targets, prices flex within your margin floors — never below them. Daily change limits, full audit log, one-click rollback. Suggest-only → approve → full auto, at your pace.</p>
+      <div class="mono-eq">if margin &lt; floor → hold price, tighten bids, alert</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section id="pricing">
+<div class="wrap">
+  <div class="sec-label">Pricing</div>
+  <h2 class="sec-title">Priced per ASIN. Pays for itself in found waste.</h2>
+  <p class="sec-sub">Every plan starts with a free wasted-spend audit of your account. 14-day free trial, cancel anytime.</p>
+
+  <div class="plans">
+    <div class="plan">
+      <h3>Audit</h3>
+      <div class="for">Testing the waters</div>
+      <div class="price">$49<small>/mo</small></div>
+      <div class="price-note">Up to 25 ASINs</div>
+      <ul class="feat">
+        <li>True net margin &amp; break-even ACoS per ASIN</li>
+        <li>Weekly wasted-spend report</li>
+        <li>Zombie search-term detection</li>
+        <li>Suggested actions (you apply them)</li>
+        <li class="no">Automated bid changes</li>
+        <li class="no">Dynamic pricing</li>
+      </ul>
+      <button class="btn ghost js-cta" data-plan="Audit — $49/mo">Start free trial</button>
+    </div>
+
+    <div class="plan featured">
+      <div class="flag">Most popular</div>
+      <h3>Autopilot</h3>
+      <div class="for">Growing brands</div>
+      <div class="price">$149<small>/mo</small></div>
+      <div class="price-note">Up to 250 ASINs</div>
+      <ul class="feat">
+        <li>Everything in Audit</li>
+        <li>Profit-target bid automation, 24/7</li>
+        <li>Auto-negation of wasted search terms</li>
+        <li>Margin-floor dynamic pricing</li>
+        <li>Approve-queue or full-auto modes</li>
+        <li>Full audit log &amp; one-click rollback</li>
+      </ul>
+      <button class="btn js-cta" data-plan="Autopilot — $149/mo">Start free trial</button>
+    </div>
+
+    <div class="plan">
+      <h3>Scale</h3>
+      <div class="for">Agencies &amp; aggregators</div>
+      <div class="price">$399<small>/mo</small></div>
+      <div class="price-note">Up to 2,000 ASINs · multi-account</div>
+      <ul class="feat">
+        <li>Everything in Autopilot</li>
+        <li>Unlimited seller accounts</li>
+        <li>Portfolio-level profit targets</li>
+        <li>White-label client reports</li>
+        <li>API access &amp; data export</li>
+        <li>Priority support &amp; onboarding</li>
+      </ul>
+      <button class="btn ghost js-cta" data-plan="Scale — $399/mo">Start free trial</button>
+    </div>
+  </div>
+  <p class="guarantee">▸ <b>The Marginal guarantee:</b> if the audit doesn't find more monthly waste than your plan costs, your first month is free.</p>
+</div>
+</section>
+
+<section id="faq">
+<div class="wrap">
+  <div class="sec-label">Questions</div>
+  <h2 class="sec-title">Fair questions, straight answers.</h2>
+  <div style="max-width:780px">
+    <details><summary>How is this different from Amazon's own bid automation?</summary>
+      <p>Amazon's rule-based bidding optimizes against a ROAS guardrail — it has no idea what your product costs. It can't know a sale is unprofitable. Marginal optimizes against your true net margin, using COGS and fee data Amazon's tools never see.</p></details>
+    <details><summary>How is this different from Perpetua, Quartile, or Teikametrics?</summary>
+      <p>Those are strong bid platforms — but their engines target ACoS/ROAS goals you set by hand, and none of them manage your prices off the same model. Marginal computes the right target per ASIN from your actual costs, and moves bids and prices together so they never work against each other.</p></details>
+    <details><summary>Will it tank my organic rank or strangle my campaigns?</summary>
+      <p>No. Guardrails include daily change limits, minimum-spend floors to protect organic rank, and attribution-lag awareness so it never panics over yesterday's incomplete data. Everything is logged and reversible in one click.</p></details>
+    <details><summary>Do I have to hand over control on day one?</summary>
+      <p>No — most sellers start in suggest-only mode, then graduate to an approve queue, then full auto. You set the pace.</p></details>
+    <details><summary>Where does my cost data live? Is this safe?</summary>
+      <p>We connect read/write through Amazon's official Ads API and Selling Partner API under their partner policies. Your COGS data is encrypted, never shared, and never used for anything except your own optimization.</p></details>
+  </div>
+</div>
+</section>
+
+<div class="wrap">
+<footer>
+  <div><span class="logo" style="font-size:18px">Margin<i>al</i>.</span> &nbsp;© 2026 Marginal. All rights reserved.</div>
+  <div>hello@getmarginal.io · Not affiliated with Amazon.com, Inc.</div>
+</footer>
+</div>
+
+<!-- ───── waitlist modal ───── -->
+<div class="modal-veil" id="veil" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="close" id="mClose" aria-label="Close">×</button>
+
+    <div class="m-form" id="mForm">
+      <span class="picked" id="mPlan">Autopilot — $149/mo</span>
+      <h3>Start your free trial</h3>
+      <p>Enter the email tied to your Seller Central account and we'll set up your wasted-spend audit.</p>
+      <form id="waitForm">
+        <input type="email" id="mEmail" placeholder="you@yourbrand.com" required autocomplete="email">
+        <button type="submit" class="btn">Continue →</button>
+      </form>
+      <p class="fine">No credit card required · Cancel anytime</p>
+    </div>
+
+    <div class="m-success" id="mSuccess">
+      <div class="seal">✓</div>
+      <h3>One honest thing: <em>we haven't launched yet.</em></h3>
+      <p>Marginal is in final development. You're on the early-access list — we'll email you the moment it's live, and <strong>founding members get their first 3 months at 50% off</strong>, locked in.</p>
+      <p class="fine">Thanks for the interest — it genuinely helps us build the right thing.</p>
+      <button class="btn ghost" id="mDone" style="width:100%">Back to site</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var veil=document.getElementById('veil'),
+      form=document.getElementById('waitForm'),
+      mForm=document.getElementById('mForm'),
+      mSuccess=document.getElementById('mSuccess'),
+      planEl=document.getElementById('mPlan'),
+      email=document.getElementById('mEmail'),
+      currentPlan='';
+
+  // ── CONFIG: set your Formspree (or similar) endpoint to actually collect emails ──
+  var ENDPOINT='/api/waitlist'; // served by server.js on the same host
+
+  function openModal(plan){
+    currentPlan=plan; planEl.textContent=plan;
+    mForm.style.display='block'; mSuccess.style.display='none';
+    veil.classList.add('open'); veil.setAttribute('aria-hidden','false');
+    setTimeout(function(){email.focus()},250);
+    track('pricing_cta_click',{plan:plan});
+  }
+  function closeModal(){veil.classList.remove('open');veil.setAttribute('aria-hidden','true')}
+
+  document.querySelectorAll('.js-cta').forEach(function(b){
+    b.addEventListener('click',function(){openModal(b.dataset.plan)});
+  });
+  document.getElementById('mClose').addEventListener('click',closeModal);
+  document.getElementById('mDone').addEventListener('click',closeModal);
+  veil.addEventListener('click',function(e){if(e.target===veil)closeModal()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var payload={email:email.value,plan:currentPlan,ts:new Date().toISOString(),ua:navigator.userAgent};
+    // always keep a local copy
+    try{
+      var list=JSON.parse(localStorage.getItem('marginal_waitlist')||'[]');
+      list.push(payload);
+      localStorage.setItem('marginal_waitlist',JSON.stringify(list));
+    }catch(_){}
+    if(ENDPOINT){
+      fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)}).catch(function(){});
+    }
+    track('waitlist_signup',{plan:currentPlan});
+    mForm.style.display='none'; mSuccess.style.display='block';
+  });
+
+  function track(name,props){
+    if(window.plausible)window.plausible(name,{props:props});
+    if(window.gtag)window.gtag('event',name,props);
+  }
+})();
+</script>
+</body>
+</html>
